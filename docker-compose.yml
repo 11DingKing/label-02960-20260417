@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  audio-manager:
+    build: ./backend
+    container_name: game-audio-manager
+    # GUI应用需要X11转发才能显示图形界面
+    # Linux系统运行前执行: xhost +local:docker
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_QPA_PLATFORM=${QT_QPA_PLATFORM:-offscreen}
+    volumes:
+      # X11 socket（Linux系统）
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # 音频设备（可选）
+      - /dev/snd:/dev/snd
+    # 音频设备访问权限
+    privileged: true
+    
+# 使用说明：
+# 1. Linux系统显示GUI：
+#    xhost +local:docker
+#    QT_QPA_PLATFORM=xcb docker compose up --build
+#
+# 2. 无头模式测试（默认）：
+#    docker compose up --build
+#
+# 3. 推荐：本地运行
+#    cd backend && python main.py
